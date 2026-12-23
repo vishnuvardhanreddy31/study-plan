@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LTE stack: 24-week study plan</title>
+<style>
+:root{color-scheme:light;--bg:#f3f6fa;--ink:#132238;--mute:#54637a;--line:#c9d3e0;--card:#fff;--on:#1c5fd4}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1b2d;--ink:#e7eef8;--mute:#9fb0c8;--line:#2c3e5a;--card:#172640;--on:#6ea8ff}}
+body{margin:0 auto;max-width:44rem;padding:1.5rem 1rem 4rem;background:var(--bg);color:var(--ink);font:1rem/1.55 "IBM Plex Sans",system-ui,sans-serif}
+h1{font-size:1.9rem;line-height:1.15;margin:0 0 .5rem}h2{font-size:1.2rem;margin:2rem 0 .5rem}p{color:var(--mute)}
+#grid{display:grid;grid-template-columns:repeat(24,1fr);grid-template-rows:repeat(6,10px);grid-auto-flow:column;gap:2px;margin:1rem 0 .25rem}
+#grid i{background:var(--line)}#grid i.on{background:var(--on)}
+details{background:var(--card);border:1px solid var(--line);border-radius:6px;margin:.4rem 0;padding:0 .8rem}
+summary{cursor:pointer;padding:.7rem 0;font-weight:600}
+label{display:flex;gap:.6rem;padding:.45rem 0;border-top:1px solid var(--line)}
+input{accent-color:var(--on);width:1.1rem;height:1.1rem;flex:none;margin-top:.2rem}b{min-width:2.4rem}
+</style></head><body>
+<h1>LTE stack: 24-week study plan</h1>
+<p>28 December 2026 to 13 June 2027. Monday to Friday: 75 minutes (15 review, 40 read or code, 20 notes). Saturday: a 2–3 hour build. Sunday: rest or catch up.</p>
+<div id="grid" aria-hidden="true"></div><p id="count"></p>
+<main id="plan"></main>
+<p>If a Saturday build fails, repeat that week and shift the later dates. Note the spec clause behind each thing you learn. TS numbers are 36-series unless marked 24.301.</p>
+<script>
+const phases={0:"C/C++ and architecture",6:"Run a stack",10:"Layer by layer",18:"Build a feature"};
+const weeks=`Toolchain, compile, debugger|Types and integer widths|Pointers|Arrays and buffers|Structs|Byte-buffer dump tool
+Bit masks|Shifts|Endianness|Bit fields and pitfalls|Unit tests|Bit reader and writer
+Stack and heap|Ownership|C++ classes|RAII|Containers|Ring buffer with tests
+Threads|Mutexes|Queues|Timers and state machines; 36.300 overview|36.300 nodes and interfaces|Threaded message pipeline
+36.300 protocol layers|User and control planes|Logical, transport and physical channels|36.321 MAC PDU format|MAC subheaders|MAC header parser
+Cell search|System information|Random access|RRC connection|Attach and default bearer|Draw the attach sequence from memory
+Linux setup|Build srsRAN 4G|Docs on eNB, UE, EPC|Configuration files|ZeroMQ setup|First end-to-end attach
+Log levels|MAC logs|RRC logs|NAS logs|Ping and throughput|Annotate one attach log
+Wireshark setup|MAC captures|RRC messages|S1AP messages|NAS messages|Match capture to your diagram
+Source tree layout|UE code path|eNB code path|Threads and timers|Tests in the repo|Add a log line and trace it
+36.331 structure|RRC states|Connection setup|Reconfiguration|ASN.1 basics|Decode captured RRC messages
+24.301 structure|EMM states|Attach|Authentication and security|ESM bearers|Trace NAS through the code
+36.323 overview|Sequence numbers|Ciphering|Integrity|Header compression|Follow one packet through PDCP
+36.322 modes TM, UM, AM|Segmentation|ARQ|Status PDUs|RLC timers|Test retransmission with simulated loss
+36.321 multiplexing|HARQ|Scheduling requests|Buffer status reports|Timing advance|Trace one uplink grant
+36.211 frame structure|Resource grid|OFDM and SC-FDMA|Reference signals|PSS and SSS|Plot a resource grid
+36.212 CRC|Turbo coding|Rate matching|Control information formats|Code walkthrough|Implement the LTE CRC24A
+36.213 power control|CQI reporting|MCS and block size|HARQ timing|Downlink scheduling|Relate logged MCS to throughput
+List candidate features|Check what the code supports|Check release and layers affected|Estimate effort|Pick one small feature|One-page scope
+Read the clauses|List each requirement|Related timers and parameters|Map requirements to files|Define tests|Design note
+Data structures|Configuration|Signalling|Unit tests|Review|First code path working
+Main logic|State handling|Timers|Error cases|Unit tests|Feature runs end to end
+Regression run|Capture and verify messages|Fix failures|Edge cases|Performance check|Compliance checklist
+Clean up code|Write documentation|Record results|Prepare a demo|List gaps and next steps|Present or publish your work`.split("\n");
+const KEY="lte-plan";let done={};
+try{done=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const plan=document.getElementById("plan"),grid=document.getElementById("grid");
+weeks.forEach((w,i)=>{
+ if(phases[i])plan.insertAdjacentHTML("beforeend",`<h2>${phases[i]}</h2>`);
+ const date=new Date(Date.UTC(2026,11,28+7*i)).toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"});
+ const d=document.createElement("details");d.open=i===0;
+ d.innerHTML=`<summary>Week ${i+1}, from ${date}</summary>`+w.split("|").map((t,j)=>`<label><input type="checkbox" data-k="${i*6+j}"><b>${["Mon","Tue","Wed","Thu","Fri","Sat"][j]}</b><span>${t}</span></label>`).join("");
+ plan.appendChild(d);
+});
+for(let i=0;i<144;i++)grid.appendChild(document.createElement("i"));
+function paint(){let n=0;for(let i=0;i<144;i++){grid.children[i].className=done[i]?"on":"";if(done[i])n++}
+ document.getElementById("count").textContent=`${n} of 144 sessions done`}
+document.querySelectorAll("input").forEach(c=>{c.checked=!!done[c.dataset.k];c.onchange=()=>{done[c.dataset.k]=c.checked;try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}paint()}});
+paint();
+</script></body></html>
